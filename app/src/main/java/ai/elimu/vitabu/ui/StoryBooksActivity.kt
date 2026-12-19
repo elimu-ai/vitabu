@@ -6,6 +6,7 @@ import ai.elimu.common.utils.ui.setStatusBarColorCompat
 import ai.elimu.content_provider.utils.ContentProviderUtil
 import ai.elimu.model.v2.enums.ReadingLevel
 import ai.elimu.model.v2.enums.analytics.LearningEventType
+import ai.elimu.model.v2.enums.content.LiteracySkill
 import ai.elimu.model.v2.gson.content.StoryBookGson
 import ai.elimu.vitabu.BuildConfig
 import ai.elimu.vitabu.R
@@ -149,11 +150,11 @@ class StoryBooksActivity : AppCompatActivity() {
                         Log.i(TAG,
                             "storyBook.getDescription(): " + finalStoryBook.description)
 
-                        // Report learning event to the Analytics application (https://github.com/elimu-ai/analytics)
-                        LearningEventUtil.reportStoryBookLearningEvent(
-                            storyBookGson = finalStoryBook,
+                        LearningEventUtil.reportLiteracyLearningEvent(
+                            literacySkill = LiteracySkill.ORAL_READING_FLUENCY,
                             additionalData = JSONObject().apply {
-                                put("eventType", LearningEventType.STORYBOOK_OPENED)
+                                put("storybook_id", finalStoryBook.id)
+                                put("event_type", LearningEventType.STORYBOOK_OPENED)
                             },
                             context = applicationContext,
                             analyticsApplicationId = BuildConfig.ANALYTICS_APPLICATION_ID

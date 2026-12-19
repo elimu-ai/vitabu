@@ -6,6 +6,7 @@ import ai.elimu.common.utils.viewmodel.TextToSpeechViewModel
 import ai.elimu.common.utils.viewmodel.TextToSpeechViewModelImpl
 import ai.elimu.model.v2.enums.ReadingLevel
 import ai.elimu.model.v2.enums.analytics.LearningEventType
+import ai.elimu.model.v2.enums.content.LiteracySkill
 import ai.elimu.model.v2.gson.content.StoryBookChapterGson
 import ai.elimu.model.v2.gson.content.WordGson
 import ai.elimu.vitabu.BuildConfig
@@ -134,11 +135,11 @@ open class ChapterFragment : Fragment(), AudioListener {
                             }
 
                             context?.let { context ->
-                                // Report learning event to the Analytics application (https://github.com/elimu-ai/analytics)
-                                LearningEventUtil.reportWordLearningEvent(
-                                    wordGson = wordGson,
+                                LearningEventUtil.reportLiteracyLearningEvent(
+                                    literacySkill = LiteracySkill.FAMILIAR_WORD_READING,
                                     additionalData = JSONObject().apply {
-                                        put("eventType", LearningEventType.WORD_PRESSED)
+                                        put("word_id", wordGson.id)
+                                        put("event_type", LearningEventType.WORD_PRESSED)
                                     },
                                     context = context,
                                     analyticsApplicationId = BuildConfig.ANALYTICS_APPLICATION_ID

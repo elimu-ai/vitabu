@@ -3,6 +3,7 @@ package ai.elimu.vitabu.ui
 import ai.elimu.analytics.utils.LearningEventUtil
 import ai.elimu.content_provider.utils.ContentProviderUtil
 import ai.elimu.model.v2.enums.analytics.LearningEventType
+import ai.elimu.model.v2.enums.content.LiteracySkill
 import ai.elimu.vitabu.BuildConfig
 import ai.elimu.vitabu.R
 import ai.elimu.vitabu.databinding.ActivityBookCompletedBinding
@@ -43,13 +44,14 @@ class BookCompletedActivity : AppCompatActivity() {
             ) ?: return@launch
 
             withContext(Dispatchers.Main) {
-                LearningEventUtil.reportStoryBookLearningEvent(
-                    storyBookGson = completedStoryBook,
-                    context = applicationContext,
+                LearningEventUtil.reportLiteracyLearningEvent(
+                    literacySkill = LiteracySkill.ORAL_READING_FLUENCY,
                     additionalData = JSONObject().apply {
-                        put("eventType", LearningEventType.STORYBOOK_COMPLETED)
+                        put("storybook_id", completedStoryBook.id)
+                        put("event_type", LearningEventType.STORYBOOK_COMPLETED)
                         put("seconds_spent_per_chapter", intent.getIntegerArrayListExtra(EXTRA_KEY_TIME_SPENT))
                     },
+                    context = applicationContext,
                     analyticsApplicationId = BuildConfig.ANALYTICS_APPLICATION_ID
                 )
 
