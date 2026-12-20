@@ -92,8 +92,9 @@ open class ChapterFragment : Fragment(), AudioListener {
         chapterRecyclerView = root.findViewById(R.id.chapter_text)
 
         // Set chapter image
-        storyBookChapter?.image?.let { chapterImage ->
-            val imageView = root.findViewById<ImageView>(R.id.chapter_image)
+        val imageView = root.findViewById<ImageView>(R.id.chapter_image)
+        val chapterImage = storyBookChapter?.image
+        if (chapterImage != null) {
             CoroutineScope(Dispatchers.IO).launch {
                 val context = context ?: return@launch
                 context.readImageBytes(chapterImage.id)?.let { bytes ->
@@ -102,6 +103,9 @@ open class ChapterFragment : Fragment(), AudioListener {
                     }
                 }
             }
+        } else {
+            // Remove the image placeholder, so that the text begins at the top of the screen
+            imageView.visibility = View.GONE
         }
 
         // Set paragraph(s)
