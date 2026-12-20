@@ -5,6 +5,7 @@ import ai.elimu.content_provider.utils.ContentProviderUtil
 import ai.elimu.model.v2.enums.ReadingLevel
 import ai.elimu.model.v2.gson.content.StoryBookChapterGson
 import ai.elimu.vitabu.BuildConfig
+import ai.elimu.vitabu.R
 import ai.elimu.vitabu.databinding.ActivityStorybookBinding
 import ai.elimu.vitabu.ui.BookCompletedActivity
 import ai.elimu.vitabu.ui.viewpager.ZoomOutPageTransformer
@@ -67,6 +68,7 @@ class StoryBookActivity : AppCompatActivity() {
                     description
                 )
                 binding.viewPager.adapter = chapterPagerAdapter
+                updatePageIndicator(binding.viewPager.currentItem, storyBookChapters.size)
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to load storybook chapters", e)
             } finally {
@@ -102,6 +104,7 @@ class StoryBookActivity : AppCompatActivity() {
                 if (storyBookChapters.isEmpty()) {
                     return
                 }
+                updatePageIndicator(position, storyBookChapters.size)
                 if (position == storyBookChapters.size - 1) {
                     startActivity(Intent(this@StoryBookActivity, BookCompletedActivity::class.java)
                         .apply {
@@ -119,6 +122,25 @@ class StoryBookActivity : AppCompatActivity() {
             }
 
         })
+    }
+
+    /**
+     * Shows the current page number and the total number of pages, e.g. "2 / 5".
+     *
+     * The first page is the cover, and the last page is an empty page used for analytics tracking.
+     * Neither of them is counted, and the indicator is hidden while they are displayed.
+     *
+     * @param position The position of the current page in the [ViewPager]
+     * @param pageCount The number of pages in the [ViewPager], including the cover and the empty last page
+     */
+    private fun updatePageIndicator(position: Int, pageCount: Int) {
+        val storyPageCount = pageCount - 2
+        if (position in 1..storyPageCount) {
+            binding.pageIndicator.text = getString(R.string.page_indicator, position, storyPageCount)
+            binding.pageIndicator.visibility = View.VISIBLE
+        } else {
+            binding.pageIndicator.visibility = View.GONE
+        }
     }
 
     companion object {
