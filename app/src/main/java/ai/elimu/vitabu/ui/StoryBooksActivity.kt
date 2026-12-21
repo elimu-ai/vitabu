@@ -16,11 +16,13 @@ import ai.elimu.vitabu.ui.storybook.StoryBookActivity
 import ai.elimu.vitabu.util.KnownWordsHelper
 import ai.elimu.vitabu.util.SingleClickListener
 import ai.elimu.vitabu.util.readImageBytes
+import android.animation.ObjectAnimator
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
+import android.view.animation.DecelerateInterpolator
 import android.widget.GridLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -150,7 +152,12 @@ class StoryBooksActivity : AppCompatActivity() {
                 CoroutineScope(Dispatchers.IO).launch {
                     val knownWordsPercentage = knownWordsHelper.getKnownWordsPercentage(storyBookId)
                     withContext(Dispatchers.Main) {
-                        knownWordsProgressBar.progress = knownWordsPercentage
+                        // Animate from 0% to the calculated percentage
+                        ObjectAnimator.ofInt(knownWordsProgressBar, "progress", 0, knownWordsPercentage).apply {
+                            duration = 800
+                            interpolator = DecelerateInterpolator()
+                            start()
+                        }
                     }
                 }
 
