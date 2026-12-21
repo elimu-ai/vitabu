@@ -31,6 +31,24 @@ class ReadingReadinessHelperTest {
     }
 
     @Test
+    fun ignoresNullWordsWhenCalculatingPercentage() {
+        val knownWord = WordGson().apply {
+            letterSounds = listOf(LetterSoundGson().apply { id = 1L })
+        }
+        val unknownWord = WordGson().apply {
+            letterSounds = listOf(LetterSoundGson().apply { id = 2L })
+        }
+
+        assertEquals(
+            50,
+            ReadingReadinessHelper.calculate(
+                listOf(knownWord, null, unknownWord),
+                setOf(1L)
+            )
+        )
+    }
+
+    @Test
     fun wordWithoutLetterSoundsIsUnknown() {
         val word = WordGson().apply { letterSounds = emptyList() }
 

@@ -12,21 +12,23 @@ object ReadingReadinessHelper {
     const val MASTERY_THRESHOLD = 0.8f
 
     fun calculate(
-        words: List<WordGson>,
+        words: List<WordGson?>,
         memorizedLetterSoundIds: Set<Long>
     ): Int {
-        if (words.isEmpty()) return 0
+        val nonNullWords = words.filterNotNull()
+        if (nonNullWords.isEmpty()) return 0
 
-        val knownWordCount = words.count { word ->
+        val knownWordCount = nonNullWords.count { word ->
             val letterSoundIds = word.letterSounds
-                ?.mapNotNull { it.id.takeIf { id -> id != null } }
+                ?.filterNotNull()
+                ?.mapNotNull { it.id }
                 .orEmpty()
 
             letterSoundIds.isNotEmpty() &&
                 letterSoundIds.all { it in memorizedLetterSoundIds }
         }
 
-        return ((knownWordCount.toFloat() / words.size) * 100).roundToInt()
+        return ((knownWordCount.toFloat() / nonNullWords.size) * 100).roundToInt()
     }
 
     fun calculateForChapters(
@@ -35,7 +37,7 @@ object ReadingReadinessHelper {
     ): Int {
         val words = chapters.flatMap { chapter ->
             chapter.storyBookParagraphs?.flatMap { paragraph ->
-                paragraph.words.orEmpty()
+                paragraph.words.orEmpty().filterNotNull()
             }.orEmpty()
         }
 
@@ -61,7 +63,9 @@ object ReadingReadinessHelper {
                     paragraph.words.orEmpty()
                 }.orEmpty()
             }
+            .filterNotNull()
             .flatMap { word -> word.letterSounds.orEmpty() }
+            .filterNotNull()
             .mapNotNull { it.id }
             .distinct()
 
