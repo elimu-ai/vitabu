@@ -76,6 +76,17 @@ class KnownWordsHelper(private val context: Context) {
 
     private fun getRecallProbability(letterSoundId: Long): Float {
         return recallProbabilityByLetterSoundId.getOrPut(letterSoundId) {
+            // Without the Analytics app, nothing has been memorized. This also avoids
+            // `EventProviderUtil` showing a Toast, which crashes when called from a background thread.
+            val isAnalyticsInstalled = context.packageManager.resolveContentProvider(
+                "${BuildConfig.ANALYTICS_APPLICATION_ID}.provider.literacy_assessment_event_provider",
+                0
+            ) != null
+            if (!isAnalyticsInstalled) {
+                Log.w(TAG, "The Analytics app is not installed")
+                return@getOrPut 0f
+            }
+
             // The events are returned with the most recent ones first, which is what
             // `SpacedRepetitionHelper` expects
             val assessmentEventGsons = EventProviderUtil.getLiteracyAssessmentEventGsons(
