@@ -13,6 +13,7 @@ import ai.elimu.vitabu.R
 import ai.elimu.vitabu.databinding.ActivityStorybooksBinding
 import ai.elimu.vitabu.databinding.ActivityStorybooksCoverViewBinding
 import ai.elimu.vitabu.ui.storybook.StoryBookActivity
+import ai.elimu.vitabu.util.KnownWordsHelper
 import ai.elimu.vitabu.util.SingleClickListener
 import ai.elimu.vitabu.util.readImageBytes
 import android.content.Intent
@@ -64,6 +65,9 @@ class StoryBooksActivity : AppCompatActivity() {
         binding.storybooksProgressBar.visibility = View.VISIBLE
         binding.storyBooksGridLayout.visibility = View.GONE
         binding.storyBooksGridLayout.removeAllViews()
+
+        // New instance each time, so that the student's latest progress is reflected
+        val knownWordsHelper = KnownWordsHelper(applicationContext)
 
         CoroutineScope(Dispatchers.IO).launch {
             var storyBook: StoryBookGson
@@ -139,6 +143,16 @@ class StoryBooksActivity : AppCompatActivity() {
 
                 val coverTitleTextView = storyBookViewBinding.coverTitleTextView
                 coverTitleTextView.text = storyBook.title
+
+                // Calculate in the background, so that the book list is not delayed
+                val knownWordsProgressBar = storyBookViewBinding.knownWordsProgressBar
+                val storyBookId = storyBook.id
+                CoroutineScope(Dispatchers.IO).launch {
+                    val knownWordsPercentage = knownWordsHelper.getKnownWordsPercentage(storyBookId)
+                    withContext(Dispatchers.Main) {
+                        knownWordsProgressBar.progress = knownWordsPercentage
+                    }
+                }
 
                 val finalStoryBook = storyBook
                 storyBookViewBinding.root.setOnClickListener(object : SingleClickListener() {

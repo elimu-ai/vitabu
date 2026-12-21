@@ -22,11 +22,23 @@
             android:src="@color/colorAccent"
             android:contentDescription="@string/content_desc_chapter_image" />
 
+        <!-- Percentage of known words (see KnownWordsHelper) -->
+        <ProgressBar
+            android:id="@+id/knownWordsProgressBar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_alignParentBottom="true"
+            android:max="100"
+            android:progress="0"
+            android:progressTint="@color/colorAccent"
+            android:progressBackgroundTint="#33FFFFFF" />
+
         <TextView
             android:id="@+id/coverTitleTextView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_alignParentBottom="true"
+            android:layout_above="@id/knownWordsProgressBar"
             android:background="#33000000"
             android:textColor="#FFFFFF"
             tools:text="Grace in Space"
