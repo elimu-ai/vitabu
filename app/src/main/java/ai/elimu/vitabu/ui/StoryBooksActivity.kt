@@ -13,13 +13,16 @@ import ai.elimu.vitabu.R
 import ai.elimu.vitabu.databinding.ActivityStorybooksBinding
 import ai.elimu.vitabu.databinding.ActivityStorybooksCoverViewBinding
 import ai.elimu.vitabu.ui.storybook.StoryBookActivity
+import ai.elimu.vitabu.util.KnownWordsHelper
 import ai.elimu.vitabu.util.SingleClickListener
 import ai.elimu.vitabu.util.readImageBytes
+import android.animation.ObjectAnimator
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
+import android.view.animation.DecelerateInterpolator
 import android.widget.GridLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -64,6 +67,9 @@ class StoryBooksActivity : AppCompatActivity() {
         binding.storybooksProgressBar.visibility = View.VISIBLE
         binding.storyBooksGridLayout.visibility = View.GONE
         binding.storyBooksGridLayout.removeAllViews()
+
+        // New instance each time, so that the student's latest progress is reflected
+        val knownWordsHelper = KnownWordsHelper(applicationContext)
 
         CoroutineScope(Dispatchers.IO).launch {
             var storyBook: StoryBookGson
@@ -139,6 +145,21 @@ class StoryBooksActivity : AppCompatActivity() {
 
                 val coverTitleTextView = storyBookViewBinding.coverTitleTextView
                 coverTitleTextView.text = storyBook.title
+
+                // Calculate in the background, so that the book list is not delayed
+                val knownWordsProgressBar = storyBookViewBinding.knownWordsProgressBar
+                val storyBookId = storyBook.id
+                CoroutineScope(Dispatchers.IO).launch {
+                    val knownWordsPercentage = knownWordsHelper.getKnownWordsPercentage(storyBookId)
+                    withContext(Dispatchers.Main) {
+                        // Animate from 0% to the calculated percentage
+                        ObjectAnimator.ofInt(knownWordsProgressBar, "progress", 0, knownWordsPercentage).apply {
+                            duration = 800
+                            interpolator = DecelerateInterpolator()
+                            start()
+                        }
+                    }
+                }
 
                 val finalStoryBook = storyBook
                 storyBookViewBinding.root.setOnClickListener(object : SingleClickListener() {

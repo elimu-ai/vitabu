@@ -5,8 +5,12 @@
     <!-- elimu.ai Content Provider (see https://github.com/elimu-ai/content-provider/blob/master/app/src/main/AndroidManifest.xml) -->
     <uses-permission android:name="${contentProviderApplicationId}.provider.READ" />
 
+    <!-- elimu.ai Analytics (see https://github.com/elimu-ai/analytics/blob/main/app/src/main/AndroidManifest.xml) -->
+    <uses-permission android:name="${analyticsApplicationId}.provider.READ" />
+
     <queries>
         <provider android:authorities="${contentProviderApplicationId}.provider.storybook_provider" />
+        <provider android:authorities="${analyticsApplicationId}.provider.literacy_assessment_event_provider" />
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
