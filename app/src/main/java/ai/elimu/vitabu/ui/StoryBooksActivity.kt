@@ -24,6 +24,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.widget.GridLayout
+import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.bumptech.glide.Glide
@@ -74,6 +75,9 @@ class StoryBooksActivity : AppCompatActivity() {
         CoroutineScope(Dispatchers.IO).launch {
             var storyBook: StoryBookGson
             var readingLevel: ReadingLevel?
+
+            // The known words percentages are calculated after all the covers have been presented
+            val knownWordsProgressBars = mutableListOf<Pair<Long, ProgressBar>>()
 
             // Create a View for each StoryBook in the list
             for (index in storyBooks.indices) {
@@ -146,20 +150,7 @@ class StoryBooksActivity : AppCompatActivity() {
                 val coverTitleTextView = storyBookViewBinding.coverTitleTextView
                 coverTitleTextView.text = storyBook.title
 
-                // Calculate in the background, so that the book list is not delayed
-                val knownWordsProgressBar = storyBookViewBinding.knownWordsProgressBar
-                val storyBookId = storyBook.id
-                CoroutineScope(Dispatchers.IO).launch {
-                    val knownWordsPercentage = knownWordsHelper.getKnownWordsPercentage(storyBookId)
-                    withContext(Dispatchers.Main) {
-                        // Animate from 0% to the calculated percentage
-                        ObjectAnimator.ofInt(knownWordsProgressBar, "progress", 0, knownWordsPercentage).apply {
-                            duration = 800
-                            interpolator = DecelerateInterpolator()
-                            start()
-                        }
-                    }
-                }
+                knownWordsProgressBars.add(storyBook.id to storyBookViewBinding.knownWordsProgressBar)
 
                 val finalStoryBook = storyBook
                 storyBookViewBinding.root.setOnClickListener(object : SingleClickListener() {
@@ -203,6 +194,20 @@ class StoryBooksActivity : AppCompatActivity() {
                     if (binding.storyBooksGridLayout.childCount == storyBooks.size) {
                         binding.storybooksProgressBar.visibility = View.GONE
                         binding.storyBooksGridLayout.visibility = View.VISIBLE
+                    }
+                }
+            }
+
+            // Now that the books have been presented, load the words (one book at a time, so that
+            // the Content Provider is not flooded, and so that cached results can be reused)
+            for ((storyBookId, knownWordsProgressBar) in knownWordsProgressBars) {
+                val knownWordsPercentage = knownWordsHelper.getKnownWordsPercentage(storyBookId)
+                withContext(Dispatchers.Main) {
+                    // Animate from 0% to the calculated percentage
+                    ObjectAnimator.ofInt(knownWordsProgressBar, "progress", 0, knownWordsPercentage).apply {
+                        duration = 800
+                        interpolator = DecelerateInterpolator()
+                        start()
                     }
                 }
             }
