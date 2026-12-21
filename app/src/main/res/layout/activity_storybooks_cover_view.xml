@@ -26,7 +26,7 @@
             android:id="@+id/coverTitleTextView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_alignParentBottom="true"
+            android:layout_above="@id/readinessProgressBar"
             android:background="#33000000"
             android:textColor="#FFFFFF"
             tools:text="Grace in Space"
@@ -34,5 +34,15 @@
             android:textAppearance="?android:attr/textAppearanceLarge"
             android:ellipsize="end"
             android:maxLines="1" />
+
+        <ProgressBar
+            android:id="@+id/readinessProgressBar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:max="100"
+            android:progressTint="@color/colorPrimary"
+            tools:progress="75" />
     </RelativeLayout>
 </androidx.cardview.widget.CardView>

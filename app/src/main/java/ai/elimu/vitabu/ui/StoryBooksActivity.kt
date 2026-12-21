@@ -14,6 +14,7 @@ import ai.elimu.vitabu.databinding.ActivityStorybooksBinding
 import ai.elimu.vitabu.databinding.ActivityStorybooksCoverViewBinding
 import ai.elimu.vitabu.ui.storybook.StoryBookActivity
 import ai.elimu.vitabu.util.SingleClickListener
+import ai.elimu.vitabu.util.ReadingReadinessHelper
 import ai.elimu.vitabu.util.readImageBytes
 import android.content.Intent
 import android.os.Bundle
@@ -139,6 +140,13 @@ class StoryBooksActivity : AppCompatActivity() {
 
                 val coverTitleTextView = storyBookViewBinding.coverTitleTextView
                 coverTitleTextView.text = storyBook.title
+                val readingReadiness = ReadingReadinessHelper.calculate(
+                    this@StoryBooksActivity,
+                    storyBook.id,
+                    BuildConfig.CONTENT_PROVIDER_APPLICATION_ID,
+                    BuildConfig.ANALYTICS_APPLICATION_ID
+                )
+                storyBookViewBinding.readinessProgressBar.progress = readingReadiness
 
                 val finalStoryBook = storyBook
                 storyBookViewBinding.root.setOnClickListener(object : SingleClickListener() {
