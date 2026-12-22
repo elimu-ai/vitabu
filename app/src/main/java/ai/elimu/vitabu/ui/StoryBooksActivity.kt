@@ -247,7 +247,7 @@ class StoryBooksActivity : AppCompatActivity() {
         binding.coverTitleTextView.setTextColor(textColor)
         // Translucent, so that the cover color shines through
         binding.knownWordsProgressBar.progressTintList =
-            ColorStateList.valueOf(ColorUtils.setAlphaComponent(textColor, 128))
+            ColorStateList.valueOf(ColorUtils.setAlphaComponent(textColor, 64))
         binding.knownWordsProgressBar.progressBackgroundTintList =
             ColorStateList.valueOf(ColorUtils.setAlphaComponent(textColor, 64))
     }
