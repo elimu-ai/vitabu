@@ -247,7 +247,7 @@ class StoryBooksActivity : AppCompatActivity() {
         binding.coverTitleTextView.setTextColor(textColor)
         binding.knownWordsProgressBar.progressTintList = ColorStateList.valueOf(textColor)
         binding.knownWordsProgressBar.progressBackgroundTintList =
-            ColorStateList.valueOf(ColorUtils.setAlphaComponent(textColor, 64))
+            ColorStateList.valueOf(ColorUtils.setAlphaComponent(textColor, 128))
     }
 
     /** Makes dull colors more cheerful, while leaving (near) grays unchanged */
