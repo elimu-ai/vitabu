@@ -245,7 +245,9 @@ class StoryBooksActivity : AppCompatActivity() {
 
         binding.root.setCardBackgroundColor(coverColor)
         binding.coverTitleTextView.setTextColor(textColor)
-        binding.knownWordsProgressBar.progressTintList = ColorStateList.valueOf(textColor)
+        // Translucent, so that the cover color shines through
+        binding.knownWordsProgressBar.progressTintList =
+            ColorStateList.valueOf(ColorUtils.setAlphaComponent(textColor, 128))
         binding.knownWordsProgressBar.progressBackgroundTintList =
             ColorStateList.valueOf(ColorUtils.setAlphaComponent(textColor, 64))
     }
