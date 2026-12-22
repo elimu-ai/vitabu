@@ -15,9 +15,12 @@ import ai.elimu.vitabu.databinding.ActivityStorybooksCoverViewBinding
 import ai.elimu.vitabu.ui.storybook.StoryBookActivity
 import ai.elimu.vitabu.util.KnownWordsHelper
 import ai.elimu.vitabu.util.SingleClickListener
+import ai.elimu.vitabu.util.parseDominantColor
 import ai.elimu.vitabu.util.readImageBytes
 import android.animation.ObjectAnimator
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -27,6 +30,7 @@ import android.widget.GridLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.graphics.ColorUtils
 import com.bumptech.glide.Glide
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -133,6 +137,12 @@ class StoryBooksActivity : AppCompatActivity() {
                     applicationContext, BuildConfig.CONTENT_PROVIDER_APPLICATION_ID
                 )
 
+                applyCoverColor(
+                    storyBookViewBinding,
+                    parseDominantColor(coverImage?.dominantColor)
+                        ?: fallbackCoverColor(storyBook.id)
+                )
+
                 if (coverImage != null) {
                     val coverImageView = storyBookViewBinding.coverImageView
                     CoroutineScope(Dispatchers.IO).launch {
@@ -212,5 +222,37 @@ class StoryBooksActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun applyCoverColor(binding: ActivityStorybooksCoverViewBinding, color: Int) {
+        val coverColor = brighten(color)
+        // Pick whichever of black and white is the most readable on top of the cover color
+        val textColor = if (
+            ColorUtils.calculateContrast(Color.BLACK, coverColor) >
+            ColorUtils.calculateContrast(Color.WHITE, coverColor)
+        ) Color.BLACK else Color.WHITE
+
+        binding.root.setCardBackgroundColor(coverColor)
+        binding.coverTitleTextView.setTextColor(textColor)
+        binding.knownWordsProgressBar.progressTintList = ColorStateList.valueOf(textColor)
+        binding.knownWordsProgressBar.progressBackgroundTintList =
+            ColorStateList.valueOf(ColorUtils.setAlphaComponent(textColor, 64))
+    }
+
+    /** Makes dull colors more cheerful, while leaving (near) grays unchanged */
+    private fun brighten(color: Int): Int {
+        val hsv = FloatArray(3)
+        Color.colorToHSV(color, hsv)
+        if (hsv[1] >= 0.15f) {
+            hsv[1] = hsv[1].coerceAtLeast(0.6f)
+            hsv[2] = hsv[2].coerceAtLeast(0.8f)
+        }
+        return Color.HSVToColor(hsv)
+    }
+
+    /** Used when the cover image has no dominant color. A book always gets the same color. */
+    private fun fallbackCoverColor(storyBookId: Long): Int {
+        val colors = resources.getIntArray(R.array.cover_fallback_colors)
+        return colors[storyBookId.mod(colors.size)]
     }
 }

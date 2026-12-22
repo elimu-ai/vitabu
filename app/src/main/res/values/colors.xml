@@ -10,4 +10,13 @@
     <color name="green_lighten_1">#66BB6A</color>
     <color name="green">#4CAF50</color>
     <color name="amber">#FFC107</color>
+
+    <integer-array name="cover_fallback_colors">
+        <item>#FFEF5350</item>
+        <item>#FFFFA726</item>
+        <item>#FFFFEE58</item>
+        <item>#FF66BB6A</item>
+        <item>#FF42A5F5</item>
+        <item>#FFAB47BC</item>
+    </integer-array>
 </resources>

@@ -6,45 +6,44 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_columnSpan="1"
     android:layout_columnWeight="1"
-    app:cardCornerRadius="8dp"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="6dp"
     android:foreground="?android:attr/selectableItemBackground"
     tools:layout_width="wrap_content">
 
-    <RelativeLayout
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="250dp">
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
 
         <ImageView
             android:id="@+id/coverImageView"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="190dp"
             android:scaleType="centerCrop"
-            android:src="@color/colorAccent"
             android:contentDescription="@string/content_desc_chapter_image" />
+
+        <TextView
+            android:id="@+id/coverTitleTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="8dp"
+            android:paddingTop="8dp"
+            android:gravity="center"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:ellipsize="end"
+            android:lines="2"
+            tools:text="Grace in Space" />
 
         <!-- Percentage of known words (see KnownWordsHelper) -->
         <ProgressBar
             android:id="@+id/knownWordsProgressBar"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
-            android:layout_height="4dp"
-            android:layout_alignParentBottom="true"
+            android:layout_height="8dp"
+            android:layout_margin="8dp"
             android:max="100"
-            android:progress="0"
-            android:progressTint="@color/colorAccent"
-            android:progressBackgroundTint="#33FFFFFF" />
-
-        <TextView
-            android:id="@+id/coverTitleTextView"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_above="@id/knownWordsProgressBar"
-            android:background="#33000000"
-            android:textColor="#FFFFFF"
-            tools:text="Grace in Space"
-            android:padding="8dp"
-            android:textAppearance="?android:attr/textAppearanceLarge"
-            android:ellipsize="end"
-            android:maxLines="1" />
-    </RelativeLayout>
+            android:progress="0" />
+    </LinearLayout>
 </androidx.cardview.widget.CardView>
