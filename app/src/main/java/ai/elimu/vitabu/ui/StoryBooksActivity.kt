@@ -17,6 +17,7 @@ import ai.elimu.vitabu.util.KnownWordsHelper
 import ai.elimu.vitabu.util.SingleClickListener
 import ai.elimu.vitabu.util.parseDominantColor
 import ai.elimu.vitabu.util.readImageBytes
+import ai.elimu.vitabu.util.sortByKnownWordsPercentage
 import android.animation.ObjectAnimator
 import android.content.Intent
 import android.content.res.ColorStateList
@@ -75,6 +76,13 @@ class StoryBooksActivity : AppCompatActivity() {
 
         // New instance each time, so that the student's latest progress is reflected
         val knownWordsHelper = KnownWordsHelper(applicationContext)
+
+        // Sort by the percentages from the previous visit, so that the books are presented without
+        // delay, and never move while they are on screen
+        val knownWordsPreferences = getSharedPreferences(PREFS_KNOWN_WORDS, MODE_PRIVATE)
+        storyBooks = sortByKnownWordsPercentage(storyBooks) {
+            knownWordsPreferences.getInt(it.toString(), 0)
+        }
 
         CoroutineScope(Dispatchers.IO).launch {
             var storyBook: StoryBookGson
@@ -212,6 +220,9 @@ class StoryBooksActivity : AppCompatActivity() {
             // the Content Provider is not flooded, and so that cached results can be reused)
             for ((storyBookId, knownWordsProgressBar) in knownWordsProgressBars) {
                 val knownWordsPercentage = knownWordsHelper.getKnownWordsPercentage(storyBookId)
+                knownWordsPreferences.edit()
+                    .putInt(storyBookId.toString(), knownWordsPercentage)
+                    .apply()
                 withContext(Dispatchers.Main) {
                     // Animate from 0% to the calculated percentage
                     ObjectAnimator.ofInt(knownWordsProgressBar, "progress", 0, knownWordsPercentage).apply {
@@ -254,5 +265,9 @@ class StoryBooksActivity : AppCompatActivity() {
     private fun fallbackCoverColor(storyBookId: Long): Int {
         val colors = resources.getIntArray(R.array.cover_fallback_colors)
         return colors[storyBookId.mod(colors.size)]
+    }
+
+    companion object {
+        private const val PREFS_KNOWN_WORDS = "known_words_percentages"
     }
 }
