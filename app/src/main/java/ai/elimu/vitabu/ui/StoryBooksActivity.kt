@@ -245,9 +245,10 @@ class StoryBooksActivity : AppCompatActivity() {
 
         binding.root.setCardBackgroundColor(coverColor)
         binding.coverTitleTextView.setTextColor(textColor)
-        binding.knownWordsProgressBar.progressTintList = ColorStateList.valueOf(textColor)
+        binding.knownWordsProgressBar.progressTintList =
+            ColorStateList.valueOf(ColorUtils.setAlphaComponent(textColor, 64))
         binding.knownWordsProgressBar.progressBackgroundTintList =
-            ColorStateList.valueOf(ColorUtils.setAlphaComponent(textColor, 128))
+            ColorStateList.valueOf(ColorUtils.setAlphaComponent(textColor, 64))
     }
 
     /** Makes dull colors more cheerful, while leaving (near) grays unchanged */
