@@ -15,6 +15,7 @@ import ai.elimu.vitabu.databinding.ActivityStorybooksCoverViewBinding
 import ai.elimu.vitabu.ui.storybook.StoryBookActivity
 import ai.elimu.vitabu.util.KnownWordsHelper
 import ai.elimu.vitabu.util.SingleClickListener
+import ai.elimu.vitabu.util.isStoryBookUnlocked
 import ai.elimu.vitabu.util.parseDominantColor
 import ai.elimu.vitabu.util.readImageBytes
 import ai.elimu.vitabu.util.sortByKnownWordsPercentage
@@ -22,13 +23,15 @@ import android.animation.ObjectAnimator
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Paint
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.widget.GridLayout
-import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.ColorUtils
@@ -89,7 +92,7 @@ class StoryBooksActivity : AppCompatActivity() {
             var readingLevel: ReadingLevel?
 
             // The known words percentages are calculated after all the covers have been presented
-            val knownWordsProgressBars = mutableListOf<Pair<Long, ProgressBar>>()
+            val coverViewBindings = mutableListOf<Pair<StoryBookGson, ActivityStorybooksCoverViewBinding>>()
 
             // Create a View for each StoryBook in the list
             for (index in storyBooks.indices) {
@@ -168,7 +171,7 @@ class StoryBooksActivity : AppCompatActivity() {
                 val coverTitleTextView = storyBookViewBinding.coverTitleTextView
                 coverTitleTextView.text = storyBook.title
 
-                knownWordsProgressBars.add(storyBook.id to storyBookViewBinding.knownWordsProgressBar)
+                coverViewBindings.add(storyBook to storyBookViewBinding)
 
                 val finalStoryBook = storyBook
                 storyBookViewBinding.root.setOnClickListener(object : SingleClickListener() {
@@ -207,6 +210,15 @@ class StoryBooksActivity : AppCompatActivity() {
                     }
                 })
 
+                // Lock based on the percentage from the previous visit, until it has been recalculated
+                applyLockState(
+                    storyBookViewBinding,
+                    isStoryBookUnlocked(
+                        storyBook.readingLevel,
+                        knownWordsPreferences.getInt(storyBook.id.toString(), 0)
+                    )
+                )
+
                 withContext(Dispatchers.Main) {
                     binding.storyBooksGridLayout.addView(storyBookViewBinding.root)
                     if (binding.storyBooksGridLayout.childCount == storyBooks.size) {
@@ -218,14 +230,19 @@ class StoryBooksActivity : AppCompatActivity() {
 
             // Now that the books have been presented, load the words (one book at a time, so that
             // the Content Provider is not flooded, and so that cached results can be reused)
-            for ((storyBookId, knownWordsProgressBar) in knownWordsProgressBars) {
-                val knownWordsPercentage = knownWordsHelper.getKnownWordsPercentage(storyBookId)
+            for ((book, coverViewBinding) in coverViewBindings) {
+                val knownWordsPercentage = knownWordsHelper.getKnownWordsPercentage(book.id)
                 knownWordsPreferences.edit()
-                    .putInt(storyBookId.toString(), knownWordsPercentage)
+                    .putInt(book.id.toString(), knownWordsPercentage)
                     .apply()
                 withContext(Dispatchers.Main) {
+                    applyLockState(
+                        coverViewBinding,
+                        isStoryBookUnlocked(book.readingLevel, knownWordsPercentage)
+                    )
+
                     // Animate from 0% to the calculated percentage
-                    ObjectAnimator.ofInt(knownWordsProgressBar, "progress", 0, knownWordsPercentage).apply {
+                    ObjectAnimator.ofInt(coverViewBinding.knownWordsProgressBar, "progress", 0, knownWordsPercentage).apply {
                         duration = 800
                         interpolator = DecelerateInterpolator()
                         start()
@@ -252,6 +269,21 @@ class StoryBooksActivity : AppCompatActivity() {
             ColorStateList.valueOf(ColorUtils.setAlphaComponent(textColor, 64))
     }
 
+    /** A locked book is still visible, but grayed out and not clickable */
+    private fun applyLockState(binding: ActivityStorybooksCoverViewBinding, isUnlocked: Boolean) {
+        binding.root.isEnabled = isUnlocked
+        if (isUnlocked) {
+            binding.root.setLayerType(View.LAYER_TYPE_NONE, null)
+        } else {
+            // Applies to the whole card, including the cover image which is loaded later
+            val grayPaint = Paint().apply {
+                colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) })
+                alpha = LOCKED_ALPHA
+            }
+            binding.root.setLayerType(View.LAYER_TYPE_HARDWARE, grayPaint)
+        }
+    }
+
     /** Makes dull colors more cheerful, while leaving (near) grays unchanged */
     private fun brighten(color: Int): Int {
         val hsv = FloatArray(3)
@@ -271,5 +303,6 @@ class StoryBooksActivity : AppCompatActivity() {
 
     companion object {
         private const val PREFS_KNOWN_WORDS = "known_words_percentages"
+        private const val LOCKED_ALPHA = 128
     }
 }
