@@ -30,6 +30,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewOutlineProvider
 import android.view.animation.DecelerateInterpolator
 import android.widget.GridLayout
 import android.widget.TextView
@@ -272,6 +273,8 @@ class StoryBooksActivity : AppCompatActivity() {
     /** A locked book is still visible, but grayed out and not clickable */
     private fun applyLockState(binding: ActivityStorybooksCoverViewBinding, isUnlocked: Boolean) {
         binding.root.isEnabled = isUnlocked
+        // No shadow for locked books, as it would be visible through the translucent card
+        binding.root.outlineProvider = if (isUnlocked) ViewOutlineProvider.BACKGROUND else null
         if (isUnlocked) {
             binding.root.setLayerType(View.LAYER_TYPE_NONE, null)
         } else {
