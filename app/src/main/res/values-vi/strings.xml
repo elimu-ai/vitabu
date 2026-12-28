@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Sách 📚</string>
+    <string name="level">Cấp độ %d</string>
+    <string name="content_provider_needed">Ứng dụng này sẽ không hoạt động nếu thiếu Trình cung cấp nội dung elimu.ai</string>
+    <string name="install">Cài đặt</string>
+    <string name="content_desc_chapter_image">Hình ảnh chương</string>
+    <string name="content_desc_hear">Nghe</string>
+</resources>
