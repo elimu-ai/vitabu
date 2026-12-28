@@ -36,14 +36,34 @@
             android:lines="2"
             tools:text="Grace in Space" />
 
-        <!-- Percentage of known words (see KnownWordsHelper) -->
-        <ProgressBar
-            android:id="@+id/knownWordsProgressBar"
-            style="?android:attr/progressBarStyleHorizontal"
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="8dp"
-            android:layout_margin="8dp"
-            android:max="100"
-            android:progress="0" />
+            android:layout_height="wrap_content">
+
+            <!-- Percentage of known words (see KnownWordsHelper) -->
+            <ProgressBar
+                android:id="@+id/knownWordsProgressBar"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="0dp"
+                android:layout_height="8dp"
+                android:layout_margin="8dp"
+                android:max="100"
+                android:progress="0"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent" />
+
+            <!-- Percentage required for unlocking the book (see StoryBookUnlocking) -->
+            <View
+                android:id="@+id/thresholdIndicator"
+                android:layout_width="2dp"
+                android:layout_height="16dp"
+                app:layout_constraintTop_toTopOf="@id/knownWordsProgressBar"
+                app:layout_constraintBottom_toBottomOf="@id/knownWordsProgressBar"
+                app:layout_constraintStart_toStartOf="@id/knownWordsProgressBar"
+                app:layout_constraintEnd_toEndOf="@id/knownWordsProgressBar"
+                tools:layout_constraintHorizontal_bias="0.5" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
     </LinearLayout>
 </androidx.cardview.widget.CardView>
