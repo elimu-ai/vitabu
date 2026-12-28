@@ -15,6 +15,7 @@ import ai.elimu.vitabu.databinding.ActivityStorybooksCoverViewBinding
 import ai.elimu.vitabu.ui.storybook.StoryBookActivity
 import ai.elimu.vitabu.util.KnownWordsHelper
 import ai.elimu.vitabu.util.SingleClickListener
+import ai.elimu.vitabu.util.getRequiredKnownWordsPercentage
 import ai.elimu.vitabu.util.isStoryBookUnlocked
 import ai.elimu.vitabu.util.parseDominantColor
 import ai.elimu.vitabu.util.readImageBytes
@@ -34,7 +35,9 @@ import android.view.animation.DecelerateInterpolator
 import android.widget.GridLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.updateLayoutParams
 import com.bumptech.glide.Glide
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -172,6 +175,10 @@ class StoryBooksActivity : AppCompatActivity() {
                 coverTitleTextView.text = storyBook.title
 
                 coverViewBindings.add(storyBook to storyBookViewBinding)
+                showThreshold(
+                    storyBookViewBinding,
+                    getRequiredKnownWordsPercentage(storyBook.readingLevel)
+                )
 
                 val finalStoryBook = storyBook
                 storyBookViewBinding.root.setOnClickListener(object : SingleClickListener() {
@@ -245,6 +252,19 @@ class StoryBooksActivity : AppCompatActivity() {
                     ObjectAnimator.ofInt(coverViewBinding.knownWordsProgressBar, "progress", 0, knownWordsPercentage).apply {
                         duration = 800
                         interpolator = DecelerateInterpolator()
+
+                        // Celebrate when the progress bar reaches the unlock threshold
+                        val requiredPercentage = getRequiredKnownWordsPercentage(book.readingLevel)
+                        var hasBurst = requiredPercentage == 0
+                        addUpdateListener {
+                            if (!hasBurst && it.animatedValue as Int >= requiredPercentage) {
+                                hasBurst = true
+                                burstStars(
+                                    binding.storyBooksGridLayout,
+                                    coverViewBinding.thresholdIndicator
+                                )
+                            }
+                        }
                         start()
                     }
                 }
@@ -262,11 +282,23 @@ class StoryBooksActivity : AppCompatActivity() {
 
         binding.root.setCardBackgroundColor(coverColor)
         binding.coverTitleTextView.setTextColor(textColor)
+        binding.thresholdIndicator.setBackgroundColor(textColor)
         // Translucent, so that the cover color shines through
         binding.knownWordsProgressBar.progressTintList =
             ColorStateList.valueOf(ColorUtils.setAlphaComponent(textColor, 64))
         binding.knownWordsProgressBar.progressBackgroundTintList =
             ColorStateList.valueOf(ColorUtils.setAlphaComponent(textColor, 64))
+    }
+
+    /** Marks on the progress bar how many known words are required for unlocking the book */
+    private fun showThreshold(binding: ActivityStorybooksCoverViewBinding, percentage: Int) {
+        if (percentage == 0) {
+            binding.thresholdIndicator.visibility = View.GONE
+            return
+        }
+        binding.thresholdIndicator.updateLayoutParams<ConstraintLayout.LayoutParams> {
+            horizontalBias = percentage / 100f
+        }
     }
 
     /** A locked book is still visible, but grayed out and not clickable */
