@@ -252,6 +252,19 @@ class StoryBooksActivity : AppCompatActivity() {
                     ObjectAnimator.ofInt(coverViewBinding.knownWordsProgressBar, "progress", 0, knownWordsPercentage).apply {
                         duration = 800
                         interpolator = DecelerateInterpolator()
+
+                        // Celebrate when the progress bar reaches the unlock threshold
+                        val requiredPercentage = getRequiredKnownWordsPercentage(book.readingLevel)
+                        var hasBurst = requiredPercentage == 0
+                        addUpdateListener {
+                            if (!hasBurst && it.animatedValue as Int >= requiredPercentage) {
+                                hasBurst = true
+                                burstStars(
+                                    binding.storyBooksGridLayout,
+                                    coverViewBinding.thresholdIndicator
+                                )
+                            }
+                        }
                         start()
                     }
                 }
