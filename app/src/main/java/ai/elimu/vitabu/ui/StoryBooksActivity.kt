@@ -217,14 +217,8 @@ class StoryBooksActivity : AppCompatActivity() {
                     }
                 })
 
-                // Lock based on the percentage from the previous visit, until it has been recalculated
-                applyLockState(
-                    storyBookViewBinding,
-                    isStoryBookUnlocked(
-                        storyBook.readingLevel,
-                        knownWordsPreferences.getInt(storyBook.id.toString(), 0)
-                    )
-                )
+                // Locked until the progress bar reaches the unlock threshold
+                applyLockState(storyBookViewBinding, isStoryBookUnlocked(storyBook.readingLevel, 0))
 
                 withContext(Dispatchers.Main) {
                     binding.storyBooksGridLayout.addView(storyBookViewBinding.root)
@@ -243,22 +237,18 @@ class StoryBooksActivity : AppCompatActivity() {
                     .putInt(book.id.toString(), knownWordsPercentage)
                     .apply()
                 withContext(Dispatchers.Main) {
-                    applyLockState(
-                        coverViewBinding,
-                        isStoryBookUnlocked(book.readingLevel, knownWordsPercentage)
-                    )
-
                     // Animate from 0% to the calculated percentage
                     ObjectAnimator.ofInt(coverViewBinding.knownWordsProgressBar, "progress", 0, knownWordsPercentage).apply {
                         duration = 800
                         interpolator = DecelerateInterpolator()
 
-                        // Celebrate when the progress bar reaches the unlock threshold
+                        // Unlock and celebrate when the progress bar reaches the unlock threshold
                         val requiredPercentage = getRequiredKnownWordsPercentage(book.readingLevel)
-                        var hasBurst = requiredPercentage == 0
+                        var isUnlocked = isStoryBookUnlocked(book.readingLevel, 0)
                         addUpdateListener {
-                            if (!hasBurst && it.animatedValue as Int >= requiredPercentage) {
-                                hasBurst = true
+                            if (!isUnlocked && it.animatedValue as Int >= requiredPercentage) {
+                                isUnlocked = true
+                                applyLockState(coverViewBinding, true)
                                 burstStars(
                                     binding.storyBooksGridLayout,
                                     coverViewBinding.thresholdIndicator
