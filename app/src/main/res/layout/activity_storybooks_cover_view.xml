@@ -7,7 +7,7 @@
     android:layout_columnSpan="1"
     android:layout_columnWeight="1"
     app:cardCornerRadius="20dp"
-    app:cardElevation="6dp"
+    app:cardElevation="@dimen/cover_card_elevation"
     android:foreground="?android:attr/selectableItemBackground"
     tools:layout_width="wrap_content">
 

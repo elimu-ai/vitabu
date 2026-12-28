@@ -53,4 +53,5 @@
         <item>12</item>
         <item>8</item>
     </integer-array>
+    <dimen name="cover_card_elevation">6dp</dimen>
 </resources>
